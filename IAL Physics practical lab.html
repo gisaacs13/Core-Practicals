@@ -1,0 +1,273 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IAL Physics practical lab</title>
+<meta name="claude:search" content="Simulations of the 16 core practicals in Edexcel International A Level Physics. Students adjust apparatus, record readings, plot a graph with a line of best fit and check their calculated values. A virtual physics lab.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f3;--card:#fff;--ink:#13283f;--line:#bfd6d1;--pen:#b0246a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1d2b;--card:#16293b;--ink:#e4eef0;--line:#31506a;--pen:#ff83bb;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1d2b;--card:#16293b;--ink:#e4eef0;--line:#31506a;--pen:#ff83bb;color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+.w{display:grid;grid-template-columns:260px 1fr;gap:20px;max-width:1150px;margin:auto;padding:16px}
+@media(max-width:760px){.w{grid-template-columns:1fr}nav{max-height:190px;overflow:auto}}
+h1{font-size:1.4rem;margin:0 0 8px}h2{font-size:1.25rem;margin:0}h3{font-size:1rem;margin:12px 0 4px}
+nav a{display:block;color:inherit;text-decoration:none;padding:3px 8px;border-left:3px solid transparent}
+nav a.on{border-color:var(--pen);background:var(--card);font-weight:700}
+section{background:var(--card);border:1px solid var(--line);padding:14px;margin-top:12px;overflow-x:auto}
+button,input{font:inherit;color:inherit}button{background:var(--card);border:2px solid var(--pen);padding:4px 12px;margin:4px 6px 0 0;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--pen)}input[type=number]{width:9em;background:var(--bg);border:1px solid var(--line);padding:4px}
+svg{display:block;width:100%;max-width:560px;margin:auto;stroke:currentColor;fill:none;stroke-width:1.5}svg text{fill:currentColor;stroke:none;font-size:12px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:2px 8px;text-align:right}
+/* apparatus stays in view beside (or above) the results */
+.w{grid-template-columns:minmax(0,1fr);max-width:1500px}nav{max-height:120px;overflow:auto}nav h3{margin:4px 0 0}nav a{display:inline-block}
+main{min-width:0}main>section{min-width:0}
+main>section:nth-of-type(1){position:sticky;top:env(safe-area-inset-top,0px);z-index:2;max-height:58vh;overflow:auto}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-content:start}main>h2,main>#tabs{grid-column:1/-1}main>section{grid-column:2}main>section:nth-of-type(1){grid-column:1;grid-row:3/span 3;align-self:start;max-height:calc(100vh - 16px)}}
+#three{position:relative}#hud,#foot,#vbar{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:13px;line-height:1.35}
+#hud{left:6px;top:6px;width:44%}#vbar{right:6px;top:6px;display:grid;grid-template-columns:repeat(3,auto);gap:3px;padding:3px}#vbar button{margin:0;padding:1px 7px;border-width:1px}#vbar p{display:none}
+#foot{left:6px;right:6px;bottom:6px;display:flex;gap:8px;align-items:center}#foot button{margin:0;flex:none}#foot p{margin:0}
+@media(min-width:900px){.w{margin:0 0 0 50vw;max-width:none}main{display:block}main>section:nth-of-type(1){position:fixed;left:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:50vw;max-height:none;margin:0;padding:8px}main>section:nth-of-type(1)>svg{max-width:none;max-height:70vh}}
+#three #vern{position:absolute;left:6px;right:6px;bottom:56px;max-height:calc(100% - 64px);overflow:auto;background:var(--card);border:2px solid var(--pen);border-radius:6px;padding:4px 8px;font-size:13px;z-index:1}#three #vern h3{margin:0 90px 0 0}#three #vern p{margin:4px 0}#three #vern:not(.open),#vern[hidden]{display:none}#vx{float:right;margin:0}
+</style></head><body><div class="w"><nav><h1>IAL Physics practical lab</h1><div id="nav"></div></nav>
+<main><h2 id="title"></h2><div id="tabs"></div>
+<section><svg id="app" viewBox="0 0 400 150" role="img" aria-label="Apparatus diagram"></svg><div id="three" style="display:none;touch-action:none"></div><div id="vern" hidden></div><div id="ctl"></div><p id="read" aria-live="polite"></p><button id="rec">Record reading</button><button id="auto">Fill a sample set</button><button id="clr">Clear data</button></section>
+<section><h3>Results</h3><div id="tab"></div></section>
+<section><h3>Graph</h3><svg id="g" viewBox="0 0 460 300"></svg><p id="fit"></p></section>
+<section><h3>Analysis</h3><p id="hint"></p><label><span id="ql"></span> <input type="number" step="any" id="ans"></label> <button id="chk">Check my value</button><p id="fb" aria-live="polite"></p></section></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=i=>document.getElementById(i),g=9.81,PI=Math.PI;
+const N=(v,p=.01)=>v*(1+p*(Math.random()+Math.random()+Math.random()-1.5));
+const L=(a,b,c,d,w=1.5)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${w}"/>`,C=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,R=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`,T=(x,y,s)=>`<text x="${x}" y="${y}">${s}</text>`;
+const P=[];
+function add(n,t,s,cols,m,xl,x,yl,y,d,q,qv,hint,o={}){P.push({n,t,s,cols,m,xl,x,yl,y,d,q,qv,hint,i:0,...o})}
+add(1,"Acceleration of free fall",[["Drop height h","m",.2,2,.1,1]],["t / s"],v=>[N(Math.sqrt(2*v[0]/g))],"h / m",v=>v[0],"t² / s²",(v,o)=>o[0]**2,
+v=>L(100,10,100,145)+C(150,135-v[0]*60,7)+R(125,137,50,8)+T(190,135-v[0]*60,"h = "+v[0]+" m")+T(190,145,"trapdoor timer"),"g in m s⁻²",()=>g,"h = ½gt², so the gradient of t² against h is 2/g.");
+add(2,"Viscosity by falling ball",[["Ball radius r","mm",.5,3,.25,1.5]],["time to fall 0.200 m / s"],v=>[N(.2*9*1.2/(2*(v[0]/1000)**2*g*6540),.02)],"r² / mm²",v=>v[0]**2,"terminal velocity / m s⁻¹",(v,o)=>.2/o[0],
+v=>R(160,5,80,140)+L(160,40,240,40)+L(160,120,240,120)+C(200,75,v[0]*4)+T(250,85,"0.200 m"),"viscosity η in Pa s",()=>1.2,"Steel density 7800, liquid 1260 kg m⁻³. v = 2r²g(ρs − ρf)/9η. Convert mm² to m² in your gradient.");
+add(3,"Young modulus of a wire",[["Load F","N",5,50,5,20]],["extension / mm"],v=>[N(v[0]*2/(PI*.0002**2*2e11)*1000)],"F / N",v=>v[0],"extension / mm",(v,o)=>o[0],
+v=>L(20,30,350,30)+R(10,20,10,20)+C(355,35,5)+L(360,35,360,80)+R(345,80,30,10+v[0])+T(120,22,"length 2.00 m, diameter 0.40 mm")+T(300,130,v[0]+" N"),"E in GPa",()=>200,"E = FL/(AΔx), so E = L/(A × gradient). Convert the gradient to m N⁻¹.");
+add(4,"Speed of sound with an oscilloscope",[["Wavelengths moved n","",1,10,1,3],["Frequency f","Hz",1000,5000,500,2000]],["mic distance / m"],v=>[N(v[0]*340/v[1])],"n",v=>v[0],"distance / m",(v,o)=>o[0],
+v=>{let x=80+v[0]*340/v[1]*150;return R(20,55,30,40)+C(x,75,9)+L(20,135,380,135)+T(20,45,"speaker")+T(x-10,55,"mic")+T(120,20,"move mic until traces are in phase again")},"speed v in m s⁻¹",()=>340,"d = nλ, so the gradient is λ. Then v = fλ.");
+const str=(name,i,xl,x,yl,y,q,qv,h)=>add(5,"Vibrating string: "+name,[["Length l","m",.3,1.2,.1,.8],["Tension T","N",5,50,5,20],["Mass per length μ","g m⁻¹",1,8,.5,3]],["f / Hz"],v=>[N(Math.sqrt(v[1]/v[2]*1000)/(2*v[0]))],xl,x,yl,y,
+v=>{let e=40+v[0]*260;return `<path d="M40 75Q${(40+e)/2} 25 ${e} 75Q${(40+e)/2} 125 40 75" stroke-width="${v[2]/2}"/>`+C(e+8,75,8)+L(e+16,75,e+16,120)+R(e+4,120,24,8+v[1]/3)+T(40,20,"vibration generator drives the fundamental")},q,qv,h,{i,tab:name});
+str("length",0,"1/l / m⁻¹",v=>1/v[0],"f / Hz",(v,o)=>o[0],"wave speed in m s⁻¹",v=>Math.sqrt(v[1]/v[2]*1000),"f = (1/2l)√(T/μ), so wave speed = 2 × gradient.");
+str("tension",1,"T / N",v=>v[1],"f² / Hz²",(v,o)=>o[0]**2,"μ in g m⁻¹",v=>v[2],"Gradient = 1/(4l²μ), with μ in kg m⁻¹.");
+str("mass per length",2,"1/μ / m kg⁻¹",v=>1000/v[2],"f² / Hz²",(v,o)=>o[0]**2,"tension T in N",v=>v[1],"Gradient = T/(4l²).");
+add(6,"Wavelength using a diffraction grating",[["Screen distance D","m",.5,3,.25,1.5],["Order n","",1,2,1,1]],["fringe to centre x / m"],v=>[N(v[0]*Math.tan(Math.asin(v[1]*633e-9*3e5)))],"D / m",v=>v[0],"x / m",(v,o)=>o[0],
+v=>{let e=90+v[0]*85,y=v[1]*v[0]*16;return R(20,68,50,14)+L(70,75,90,75)+L(90,55,90,95,4)+L(e,5,e,145)+L(90,75,e,75)+L(90,75,e,75-y)+L(90,75,e,75+y)+T(20,110,"laser, 300 lines mm⁻¹")},"wavelength in nm",()=>633,"tan θ = gradient. Then nλ = d sin θ.");
+add(7,"Resistivity of a wire",[["Length l","m",.1,1,.1,.5],["Diameter","mm",.2,.5,.05,.3]],["R / Ω"],v=>[N(4.9e-7*v[0]/(PI*(v[1]/2000)**2))],"l / m",v=>v[0],"R / Ω",(v,o)=>o[0],
+v=>L(40,60,360,60,v[1]*8)+L(40,60,40,120)+L(40,120,40+v[0]*320,120)+L(40+v[0]*320,120,40+v[0]*320,60)+C(100,120,12)+T(95,124,"Ω")+T(150,45,"l = "+v[0]+" m"),"resistivity in units of 10⁻⁷ Ω m",()=>4.9,"R = ρl/A, so ρ = gradient × A.");
+add(8,"e.m.f. and internal resistance",[["Variable resistor","Ω",1,20,1,5]],["I / A","V / V"],v=>[N(1.5/(v[0]+.8)),N(1.5*v[0]/(v[0]+.8),.005)],"I / A",(v,o)=>o[0],"V / V",(v,o)=>o[1],
+v=>R(60,30,280,90)+R(160,20,40,20)+R(150,110,90,20)+T(150,15,"cell")+T(155,145,"R = "+v[0]+" Ω")+C(60,75,13)+T(56,79,"A"),"internal resistance r in Ω",()=>.8,"V = ε − Ir: the intercept is ε and the gradient is −r.");
+add(9,"Force and change of momentum",[["Hanging mass","g",20,100,10,50]],["time to travel 0.80 m from rest / s"],v=>[N(Math.sqrt(1.6*.5/(v[0]/1000*g)))],"force F / N",v=>v[0]/1000*g,"Δp/Δt / N",(v,o)=>.5*(1.6/o[0])/o[0],
+v=>L(20,90,330,90)+R(60,60,70,25)+C(75,87,5)+C(115,87,5)+L(130,70,330,70)+C(335,75,6)+L(341,75,341,115)+R(330,115,22,8+v[0]/5)+T(40,30,"total moving mass 0.500 kg, light gates"),"gradient of your graph",()=>1,"Final speed = 2 × 0.80/t. Newton’s second law predicts F = Δp/Δt.");
+add(10,"Collisions between spheres",[["Launch speed u","m s⁻¹",.2,2,.2,1],["Mass of moving ball","g",20,80,10,50],["Impact angle","°",0,60,10,30]],["v₁x / m s⁻¹","v₁y / m s⁻¹","v₂x / m s⁻¹","v₂y / m s⁻¹"],v=>{let a=v[2]*PI/180,w=v[1]/(v[1]+40)*1.95*v[0]*Math.cos(a),x=w*Math.cos(a),y=w*Math.sin(a),k=40/v[1];return[N(v[0]-k*x),N(-k*y),N(x),N(y)]},"momentum before / g m s⁻¹",v=>v[1]*v[0],"x-momentum after / g m s⁻¹",(v,o)=>v[1]*o[0]+40*o[2],
+v=>{let a=v[2]*PI/180;return C(130,75,v[1]/4)+L(30,75,100,75)+C(200,75+Math.sin(a)*25,10)+L(200,75+Math.sin(a)*25,200+90*Math.cos(a),75+Math.sin(a)*70)+T(30,20,"top view: target ball 40 g, at rest")},"gradient of your graph",()=>1,"A gradient of 1 shows momentum is conserved. Also check that y-momentum totals zero.");
+const cap=(name,f,yl,y)=>add(11,"Capacitor "+name,[["Time t","s",0,60,5,10],["Resistance R","kΩ",50,200,10,100],["Capacitance C","μF",100,470,10,220]],["V / V"],v=>[N(f(Math.exp(-v[0]*1000/(v[1]*v[2]))),.005)],"t / s",v=>v[0],yl,y,
+v=>R(60,30,280,90)+L(185,120,215,120,6)+L(190,110,190,130,3)+L(210,110,210,130,3)+R(160,20,80,20)+T(150,15,"R = "+v[1]+" kΩ")+T(160,148,"C = "+v[2]+" μF"),"time constant RC in s",v=>v[1]*v[2]/1000,"The gradient is −1/RC. Supply p.d. is 6.0 V.",{tab:name});
+cap("discharging",e=>6*e,"ln(V / V)",(v,o)=>Math.log(o[0]));
+cap("charging",e=>6*(1-e),"ln((6 − V) / V)",(v,o)=>Math.log(Math.max(.02,6-o[0])));
+add(12,"Thermistor thermostat",[["Water temperature","°C",0,100,5,25],["Fixed resistor","kΩ",1,20,1,5]],["output p.d. / V"],v=>[N(6*v[1]/(v[1]+10*Math.exp(3500*(1/(v[0]+273)-1/298))),.008)],"temperature / °C",v=>v[0],"output p.d. / V",(v,o)=>o[0],
+v=>R(40,50,100,90)+L(40,70,140,70)+L(90,20,90,115,5)+C(90,115,8)+T(160,60,v[0]+" °C")+T(160,90,"thermistor + "+v[1]+" kΩ, 6.0 V supply")+T(160,120,v[0]<60?"heater ON (set point 60 °C)":"heater OFF"),"output p.d. at 60 °C in V",v=>6*v[1]/(v[1]+10*Math.exp(3500*(1/333-1/298))),"This is a calibration curve. Read off the p.d. at the 60 °C set point.",{curve:1});
+add(13,"Specific latent heat of vaporisation",[["Heating time","s",60,600,60,300],["Heater power","W",30,100,10,60]],["mass boiled off / g"],v=>[N(v[0]*v[1]/2260)],"energy supplied / kJ",v=>v[0]*v[1]/1000,"mass / g",(v,o)=>o[0],
+v=>R(140,40,100,100)+L(140,70,240,70)+L(170,120,210,120,6)+T(165,30,"steam ↑")+T(250,120,v[1]+" W heater")+T(30,80,"t = "+v[0]+" s"),"L in MJ kg⁻¹",()=>2.26,"E = mL, so L = 1/gradient (kJ g⁻¹ equals MJ kg⁻¹). This model ignores heat losses.");
+add(14,"Pressure and volume of a gas",[["Pressure p","kPa",100,300,20,160]],["V / cm³"],v=>[N(3030/v[0])],"1/V / cm⁻³",(v,o)=>1/o[0],"p / kPa",v=>v[0],
+v=>R(50,55,300,40)+R(50,55,3030/v[0]*9,40)+L(50+3030/v[0]*9,45,50+3030/v[0]*9,105,6)+T(50,35,"trapped air")+T(250,130,v[0]+" kPa"),"pV in J",()=>3.03,"pV = constant equals the gradient. 1 kPa cm³ = 0.001 J.");
+add(15,"Absorption of gamma radiation by lead",[["Lead thickness x","mm",0,30,3,6]],["counts in 1 minute"],v=>{let c=3000*Math.exp(-.1*v[0])+25;return[Math.round(c+Math.sqrt(c)*(N(1,1)-1)*2)]},"x / mm",v=>v[0],"ln(corrected count)",(v,o)=>Math.log(Math.max(1,o[0]-25)),
+v=>R(30,60,50,30)+T(30,50,"γ source")+R(160,30,2+v[0]*3,90)+L(80,75,160,75)+R(300,60,70,30)+T(305,80,"GM tube")+T(160,140,v[0]+" mm lead"),"half-value thickness in mm",()=>6.93,"Background is 25 counts per minute. Gradient = −μ and half thickness = ln 2/μ.");
+let U=N(10*2*PI*Math.sqrt(.37/25),.005);
+add(16,"Unknown mass from oscillations",[["Known mass m","kg",.1,.7,.05,.3]],["10T / s"],v=>[N(20*PI*Math.sqrt(v[0]/25),.008)],"m / kg",v=>v[0],"T² / s²",(v,o)=>(o[0]/10)**2,
+v=>{let y=40+v[0]*90,p="M200 10";for(let i=1;i<=12;i++)p+=`L${i%2?185:215} ${10+i*(y-10)/12}`;return`<path d="${p}"/>`+R(180,y,40,30)+T(230,y+20,v[0]+" kg")},"unknown mass in kg",()=>.37,"Unknown mass: 10T = "+U.toFixed(2)+" s. Use your T² against m line to find it.");
+
+P[0].tab="Trapdoor";
+add(1,"Acceleration of free fall: light gate",[["Drop height h (to the light gate)","m",.2,2,.1,1]],["time beam is broken / ms"],v=>[N(20/Math.sqrt(2*g*v[0]))],"h / m",v=>v[0],"v² / m² s⁻²",(v,o)=>(20/o[0])**2,v=>"","g in m s⁻²",()=>g,"Ball diameter d = 20.0 mm, so v = d/Δt. Since v² = 2gh, g = gradient ÷ 2.",{tab:"Light gate"});
+let k=0,v=[],data=P.map(()=>[]),cur;
+const f=n=>+n.toPrecision(3);
+$("nav").innerHTML=[[1,"Unit 1",1,3],[2,"Unit 2",4,8],[4,"Unit 4",9,11],[5,"Unit 5",12,16]].map(u=>`<h3>${u[1]}</h3>`+P.filter((p,i)=>p.n>=u[2]&&p.n<=u[3]&&P.findIndex(q=>q.n==p.n)==i).map(p=>`<a href="#cp${p.n}" data-n="${p.n}">${p.n}. ${p.t.split(":")[0].replace(/ discharging/,"")}</a>`).join("")).join("");
+function load(i){k=i;const p=P[k];v=p.s.map(s=>s[5]);cur=null;
+$("title").textContent=`Core practical ${p.n}: ${p.t}`;
+$("tabs").innerHTML=p.tab?P.map((q,j)=>q.n==p.n?`<button onclick="load(${j})">${j==k?"● ":""}${q.tab}</button>`:"").join(""):"";
+$("ctl").innerHTML=p.s.map((s,j)=>`<label>${s[0]}: <b id="v${j}">${v[j]}</b> ${s[1]}${j==p.i?" (change this and record)":""}<input type="range" data-j="${j}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${v[j]}"></label>`).join("");
+$("hint").textContent=p.hint;$("ql").textContent="Your "+p.q+":";$("ans").value=$("fb").textContent="";
+document.querySelectorAll("nav a").forEach(a=>a.className=a.dataset.n==p.n?"on":"");measure();results()}
+function measure(){const p=P[k];cur=p.m(v);$("app").innerHTML=p.d(v);$("read").textContent="Reading: "+p.cols.map((c,j)=>c+" = "+f(cur[j])).join(", ")}
+function record(){const p=P[k],o=cur.map(f);data[k].push({v:[...v],o,x:p.x(v,o),y:p.y(v,o)})}
+function results(){const p=P[k],d=data[k],s=p.s[p.i];
+$("tab").innerHTML=d.length?`<table><tr><th>${s[0]} / ${s[1]||"–"}</th>${p.cols.map(c=>`<th>${c}</th>`).join("")}<th>${p.xl}</th><th>${p.yl}</th></tr>`+d.map(r=>`<tr>${[r.v[p.i],...r.o,f(r.x),f(r.y)].map(a=>`<td>${a}</td>`).join("")}</tr>`).join("")+"</table>":"No readings yet. Move a slider, then select Record reading.";
+plot(p,d)}
+function plot(p,d){$("fit").textContent="";if(!d.length){$("g").innerHTML=T(150,150,"Your points will appear here");return}
+const X=d.map(r=>r.x),Y=d.map(r=>r.y),rng=a=>{let l=Math.min(...a),h=Math.max(...a),m=(h-l)*.08||Math.abs(h)*.1||1;return[l-m,h+m]},[a,b]=rng(X),[c,e]=rng(Y),sx=x=>60+(x-a)/(b-a)*385,sy=y=>255-(y-c)/(e-c)*240;
+let s="";for(let i=0;i<=5;i++){let x=a+(b-a)*i/5,y=c+(e-c)*i/5;s+=`<g opacity=".25">${L(sx(x),15,sx(x),255)+L(60,sy(y),445,sy(y))}</g>`+T(sx(x)-12,272,f(x))+T(8,sy(y)+4,f(y))}
+s+=L(60,255,445,255)+L(60,15,60,255)+T(200,294,p.xl)+T(62,11,p.yl);
+const n=d.length,mx=X.reduce((t,x)=>t+x,0)/n,my=Y.reduce((t,y)=>t+y,0)/n,sxx=X.reduce((t,x)=>t+(x-mx)**2,0);
+if(p.curve){const q=[...d].sort((i,j)=>i.x-j.x);s+=`<polyline stroke="var(--pen)" points="${q.map(r=>sx(r.x)+","+sy(r.y)).join(" ")}"/>`}
+else if(n>2&&sxx>1e-12){const m=X.reduce((t,x,i)=>t+(x-mx)*(Y[i]-my),0)/sxx,q=my-m*mx;s+=`<svg x="60" y="15" width="385" height="240" viewBox="60 15 385 240" style="max-width:none">${L(sx(a),sy(m*a+q),sx(b),sy(m*b+q)).replace("<line",'<line stroke="var(--pen)"')}</svg>`;$("fit").textContent=`Best fit line: gradient = ${f(m)}, y-intercept = ${f(q)}`}
+else $("fit").textContent="Record at least 3 different points for a line of best fit.";
+s+=d.map(r=>L(sx(r.x)-4,sy(r.y)-4,sx(r.x)+4,sy(r.y)+4)+L(sx(r.x)-4,sy(r.y)+4,sx(r.x)+4,sy(r.y)-4)).join("");$("g").innerHTML=s}
+$("ctl").oninput=e=>{const j=+e.target.dataset.j,p=P[k];v[j]=+e.target.value;$("v"+j).textContent=v[j];if(j!=p.i&&data[k].length){data[k]=[];results()}measure()};
+$("rec").onclick=()=>{record();results();measure()};
+$("auto").onclick=()=>{const p=P[k],s=p.s[p.i],keep=v[p.i];data[k]=[];const n=Math.min(8,Math.round((s[3]-s[2])/s[4])+1);for(let i=0;i<n;i++){v[p.i]=+(s[2]+Math.round((s[3]-s[2])*i/(n-1)/s[4])*s[4]).toFixed(3);cur=p.m(v);record()}v[p.i]=keep;measure();results()};
+$("clr").onclick=()=>{data[k]=[];results()};
+$("chk").onclick=()=>{const t=P[k].qv(v),a=parseFloat($("ans").value);if(isNaN(a)){$("fb").textContent="Enter a number first.";return}const d=Math.abs(a-t)/t*100;$("fb").textContent=`Accepted value ${f(t)}. Percentage difference ${d.toFixed(1)}%. `+(d<5?"Good agreement.":"Check your units and gradient, then try again.")};
+const sin=Math.sin,TAU=2*PI,fill=s=>`<g style="fill:var(--pen)">${s}</g>`,many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(""),frac=x=>x-Math.floor(x),tri=x=>Math.abs(frac(x)*2-1);
+const flow=(d,s,t)=>`<path d="${d}"/><path d="${d}" style="stroke:var(--pen)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 16" stroke-dashoffset="${-t*s}"/>`;
+const wave=(x,y,w,ph)=>`<polyline style="stroke:var(--pen)" points="${many(41,i=>(x+i*w/40)+","+(y+10*sin(i/40*2*TAU-ph))+" ")}"/>`;
+const bubbles=(x,y,w,h,n,t)=>many(n,i=>C(x+frac(i*.618)*w,y+h-frac(t*.7+i*.37)*h,3));
+/* each entry: [run time in s, drawing(v, progress u, clock t)] */
+const A={
+1:[v=>2*Math.sqrt(2*v[0]/g),(v,u)=>{const top=135-v[0]*60;return L(100,10,100,145)+R(125,137,50,8)+fill(C(150,top+(128-top)*u*u,7))+T(200,60,"timer "+(u*Math.sqrt(2*v[0]/g)).toFixed(2)+" s")+T(200,80,"(slow motion)")}],
+2:[v=>Math.min(6,cur[0]),(v,u,t)=>R(160,5,80,140)+L(160,40,240,40)+L(160,120,240,120)+fill(C(200,40+80*u,v[0]*4))+bubbles(165,10,70,130,5,t/4)+T(250,85,"timer "+f(u*cur[0])+" s")],
+3:[()=>2,(v,u)=>{const y=80+v[0]*(u?1-Math.exp(-4*u)*Math.cos(14*u):1);return L(20,30,350,30)+R(10,20,10,20)+C(355,35,5)+L(360,35,360,y)+fill(R(345,y,30,10+v[0]/3))+T(120,22,"wire under load "+v[0]+" N")}],
+4:[()=>2.5,(v,u,t)=>{const l=340/v[1]*150,d=v[0]*l*(u||1),x=80+d;return R(20,15,25,40)+fill(many(60,i=>{const a=50+i*5.5;return C(a+4*sin(TAU*((a-80)/l-t)),35,1.5)}))+C(x,35,8)+T(x-10,62,"mic")+R(60,70,280,75)+wave(70,90,260,t*TAU)+wave(70,125,260,t*TAU-TAU*d/l)+T(345,94,"speaker")+T(345,129,"mic")}],
+5:[()=>2,(v,u,t)=>{const e=40+v[0]*260,a=32*Math.cos(t*(8+cur[0]/20));return `<path d="M40 75Q${(40+e)/2} ${75+2*a} ${e} 75" style="stroke:var(--pen)" stroke-width="${1+v[2]/2}"/><path d="M40 75Q${(40+e)/2} ${75-2*a} ${e} 75" opacity=".25"/>`+R(25,65,15,20)+C(e+8,75,8)+L(e+16,75,e+16,120)+R(e+4,120,24,8+v[1]/3)}],
+6:[()=>2,(v,u,t)=>{const e=90+v[0]*85,y=v[1]*v[0]*16;return R(20,68,50,14)+L(90,55,90,95,4)+L(e,5,e,145)+flow("M70 75H90",40,t)+flow(`M90 75H${e}`,40,t)+flow(`M90 75L${e} ${75-y}`,40,t)+flow(`M90 75L${e} ${75+y}`,40,t)+fill(many(3,i=>C(e,75+(i-1)*y,4+sin(t*6))))+T(20,110,"laser and grating")}],
+7:[()=>1.5,(v,u,t)=>{const R0=4.9e-7*v[0]/(PI*(v[1]/2000)**2);return L(40,60,360,60,v[1]*8)+flow(`M40 60H${40+v[0]*320}V120H40Z`,60/(R0+1),t)+fill(C(40+v[0]*320,60,6))+R(88,108,24,24)+T(95,124,"Ω")+T(150,40,"l = "+v[0]+" m")}],
+8:[()=>1.5,(v,u,t)=>{const I=1.5/(v[0]+.8);return flow("M60 30H340V120H60Z",I*120,t)+fill(R(330,120-I*v[0]*50,20,I*v[0]*50))+T(280,145,"terminal p.d.")+T(150,20,"cell + internal r")+T(155,140,"R = "+v[0]+" Ω")+T(75,80,"I = "+f(I)+" A")}],
+9:[()=>cur[0],(v,u,t)=>{const x=40+180*u*u,w=many(2,i=>{const c=x+12+i*46;return C(c,83,7)+L(c,83,c+7*Math.cos(x/7),83+7*sin(x/7))});return L(20,90,330,90)+fill(R(x,55,70,22))+w+L(x+70,70,330,70)+C(335,75,6)+R(330,85+45*u*u,22,8+v[0]/5)+L(341,75,341,85+45*u*u)+T(40,30,"timer "+f(u*cur[0])+" s")}],
+10:[()=>3,(v,u)=>{const b=Math.max(0,u-.45)*140,a=Math.min(u/.45,1),o=cur,s=v[0],h=sin(v[2]*PI/180)*20;return fill(C(40+145*a+b*o[0]/s,75+b*o[1]/s,v[1]/6+3))+C(200+b*o[2]/s,75+h+b*o[3]/s,9)+T(20,20,"top view, slow motion")}],
+11:[()=>3,(v,u,t,p)=>{const tau=v[1]*v[2]/1000,now=v[0]*(u||1),ch=p.tab=="charging",V=s=>ch?6*(1-Math.exp(-s/tau)):6*Math.exp(-s/tau),q=V(now)/6;return flow("M30 20H170V130H30Z",(ch?1-q:-q)*90,t)+L(150,70,190,70,5)+L(150,85,190,85,5)+fill(many(Math.round(q*6),i=>T(152+i*6,65,"+")+T(152+i*6,100,"−")))+L(230,130,390,130)+L(230,20,230,130)+`<polyline style="stroke:var(--pen)" points="${many(31,i=>{const s=now*i/30;return(230+s/60*160)+","+(130-V(s)*17)+" "})}"/>`+T(250,145,"V = "+f(V(now))+" V at "+f(now)+" s")}],
+12:[()=>1.5,(v,u,t)=>R(40,50,100,90)+L(40,70,140,70)+L(90,20,90,115,5)+fill(C(90,115,8))+bubbles(45,75,90,60,Math.round(v[0]/6),t)+(v[0]<60?fill(many(6,i=>C(50+i*16,146,3+sin(t*9+i)))):"")+T(160,60,v[0]+" °C")+T(160,120,v[0]<60?"heater ON":"heater OFF")],
+13:[()=>4,(v,u,t)=>R(140,40,100,100)+L(140,70,240,70)+L(170,125,210,125,6)+bubbles(148,72,84,50,v[1]/4,t*v[1]/60)+fill(bubbles(160,5,60,60,v[1]/12,t))+T(250,100,"t = "+Math.round(v[0]*(u||1))+" s")+T(250,125,"boiled off "+f(cur[0]*u)+" g")],
+14:[()=>1.5,(v,u,t)=>{const w=3030/v[0]*9;return R(50,35,300,80)+L(50+w,25,50+w,125,8)+fill(many(30,i=>C(54+tri(t*(.2+frac(i*.37)*.4)+i*.13)*(w-12),40+tri(t*(.3+frac(i*.71)*.4)+i*.29)*70,3)))+T(150,142,v[0]+" kPa")}],
+15:[()=>4,(v,u,t)=>{const x=160,w=2+v[1-1]*3,pass=Math.exp(-.1*v[0]);return R(30,60,50,30)+T(30,50,"γ source")+R(x,30,w,90)+R(300,60,70,30)+fill(many(24,i=>{const q=frac(t*.6+i/24),through=frac(i*.618)<pass,px=80+q*220;return C(through?px:Math.min(px,x+frac(i*.39)*w),75+(frac(i*.77)-.5)*24,2.5)}))+T(160,140,v[0]+" mm lead")+T(290,115,"count "+Math.round(cur[0]*u))}],
+16:[v=>cur[0],(v,u,t)=>{const T1=cur[0]/10,y=40+v[0]*80+18*Math.cos(TAU*(u?u*10:t/T1));let d="M200 10";for(let i=1;i<=12;i++)d+=`L${i%2?185:215} ${10+i*(y-10)/12}`;return `<path d="${d}"/>`+fill(R(180,y,40,30))+T(230,60,v[0]+" kg")+T(230,85,u?"oscillations "+Math.floor(u*10):"")+T(230,105,u?f(u*cur[0])+" s":"")}]
+};
+const box=(x,y,w,h,c,r=0,o=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" style="fill:${c};stroke:none" opacity="${o}"/>`,disc=(x,y,r,c,ry=r)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" style="fill:${c};stroke:none"/>`,word=(x,y,s,c="#1d2730",z=11)=>`<text x="${x}" y="${y}" style="fill:${c};font-size:${z}px">${s}</text>`;
+const grad=(id,stops,x2=1,y2=0)=>`<linearGradient id="${id}" x2="${x2}" y2="${y2}">${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+/* lab wall, wooden bench, shared materials */
+const lab=()=>`<defs>${grad("steel",["#59646d","#f4f7f9","#6c767f"])+grad("wood",["#b9824a","#754a26"],0,1)+grad("brass",["#7d5a17","#ffe08a","#8b661d"])+grad("wall",["#f3f1ea","#cfd6d8"],0,1)}<radialGradient id="ball" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset=".35" stop-color="#aab4bd"/><stop offset="1" stop-color="#2b333a"/></radialGradient></defs>`+box(0,0,400,280,"url(#wall)")+box(0,250,400,30,"url(#wood)")+box(0,250,400,3,"#d9a56b");
+const stand=x=>disc(x,252,42,"#20262b",6)+box(x-38,244,76,8,"#39424a",2)+box(x-4,12,8,234,"url(#steel)",3),clamp=(x,y,to)=>box(x-8,y-7,16,14,"#2e363d",2)+box(Math.min(x,to),y-3,Math.abs(to-x),6,"url(#steel)")+disc(x-11,y,4,"#14181b");
+const meter=(x,y,label,val)=>box(x,y,112,56,"#2b3238",7)+box(x+8,y+8,96,28,"#b9d8b0",3)+word(x+18,y+29,val,"#14210f",19)+word(x+10,y+50,label,"#e8edf0",10);
+const rule=(x,top,bottom)=>box(x,top,20,bottom-top,"#f0d58a",1)+many(Math.floor((bottom-top)/5)+1,i=>box(x,top+i*5,i%5?6:11,.8,"#4b3a10"));
+const real=(f0)=>(...a)=>{$("app").setAttribute("viewBox","0 0 400 280");return lab()+f0(...a)};
+A[1][1]=real((v,u)=>{const top=232-v[0]*100,y=top+(232-top)*u*u,t=u*Math.sqrt(2*v[0]/g);return stand(90)+rule(130,22,246)+clamp(90,top-16,188)+box(172,top-24,36,16,"#30383f",3)+word(214,top-12,"electromagnet")+box(160,240,62,10,"#8c2f2a",2)+box(166,237,50,4,"url(#steel)")+disc(190,y,8,"url(#ball)")+box(150,top,24,1,"#b0246a")+meter(268,170,"electronic timer / s",t.toFixed(3))+word(268,155,"h = "+v[0].toFixed(1)+" m","#1d2730",14)});
+A[2][1]=real((v,u,t)=>{const y=62+156*u,r=2+v[0]*3;return box(150,28,76,218,"#e2b64a",6,.55)+disc(188,30,38,"#f1d48a",6)+`<path d="M148 18V240Q148 250 160 250H216Q228 250 228 240V18" style="stroke:#63808c" stroke-width="3"/>`+box(156,30,8,212,"#fff",4,.55)+box(146,61,84,4,"#c22")+box(146,217,84,4,"#c22")+disc(188,u?y:36,r,"url(#ball)")+many(5,i=>disc(170+i*11,240-frac(t*.04+i*.37)*190,1.6,"#fff8"))+rule(238,28,246)+word(264,66,"start mark")+word(264,222,"finish mark")+word(20,120,"glycerol in a")+word(20,135,"measuring cylinder")+meter(268,110,"stopwatch / s",(u*cur[0]).toFixed(2))});
+A[16][1]=real((v,u,t)=>{const T1=cur[0]/10,y=110+v[0]*110+22*Math.cos(TAU*(u?u*10:t/T1)),n=Math.round((v[0]+.001)/.1)||1;let d="M190 34";for(let i=1;i<=28;i++)d+=`L${i%2?174:206} ${34+i*(y-44)/29}`;d+=`L190 ${y-8}V${y}`;return stand(80)+clamp(80,30,196)+`<path d="${d}" style="stroke:#687580" stroke-width="2.5"/>`+box(188,y,4,n*11+4,"url(#steel)")+many(n,i=>box(170,y+6+i*11,40,10,"url(#brass)",3))+box(214,110+v[0]*110,26,2,"#b0246a")+word(244,114+v[0]*110,"fiducial marker")+word(120,y+20,v[0].toFixed(2)+" kg")+meter(268,40,"stopwatch / s",(u*cur[0]).toFixed(2))+word(268,115,u?"oscillations: "+Math.floor(u*10):"")});
+const trap=A[1][1],gate=real((v,u)=>{const gy=225,top=gy-v[0]*100,y=top+(gy-top)*u*u;return stand(90)+rule(130,18,246)+clamp(90,Math.max(8,top-16),188)+box(172,top-24,36,16,"#30383f",3)+word(214,top-12,"electromagnet")+clamp(90,gy,166)+box(164,gy-10,12,20,"#1d2328",2)+box(204,gy-10,12,20,"#1d2328",2)+box(176,gy+8,28,6,"#1d2328")+disc(190,y,8,"url(#ball)")+box(176,gy-1,28,2,"#e0242f")+word(222,gy+4,"light gate")+box(160,244,60,6,"#c9b48a",2)+meter(268,120,"data logger: Δt / ms",u<1?"--":cur[0].toFixed(2))+word(268,100,"h = "+v[0].toFixed(1)+" m","#1d2730",14)});
+A[1][1]=(v,u,t,p)=>p.tab=="Light gate"?gate(v,u):trap(v,u);
+/* 3D bench for core practical 1; 1 unit = 1 m. Falls back to the drawing if WebGL is unavailable. */
+let T3=null;
+try{const H=THREE,R3=new H.WebGLRenderer({antialias:true}),S=new H.Scene(),cam=new H.PerspectiveCamera(40,1,.02,30),oc=new H.OrbitControls(cam,R3.domElement);
+R3.setPixelRatio(Math.min(2,devicePixelRatio));R3.shadowMap.enabled=true;S.background=new H.Color(0xdfe5e6);
+S.add(new H.HemisphereLight(0xffffff,0x665544,.85));const sun=new H.DirectionalLight(0xffffff,.7);sun.position.set(2,4,3);sun.castShadow=true;S.add(sun);
+const mat=(c,m=0,r=.6)=>new H.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const mesh=(geo,m,x,y,z,par=S)=>{const o=new H.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o},bx=(w,h,d,c,x,y,z,par)=>mesh(new H.BoxGeometry(w,h,d),mat(c),x,y,z,par);
+const steel=mat(0xc3ccd3,.7,.25);
+bx(2.6,.1,1.2,0x8a5a30,0,-.05,0);bx(3.4,3,.05,0xeeeae0,0,1.4,-.65);
+bx(.36,.05,.35,0x333c44,-.55,.025,0);mesh(new H.CylinderGeometry(.018,.018,2.5,20),steel,-.55,1.27,0);
+const arm=new H.Group();S.add(arm);bx(.55,.025,.025,0x9aa4ac,-.28,0,0,arm);bx(.07,.07,.07,0x2e363d,-.55,0,0,arm);const mag=mesh(new H.CylinderGeometry(.05,.05,.09,24),mat(0x9a5b25,.6,.35),0,0,0,arm),clip=new H.Group();arm.add(clip);bx(.015,.05,.04,0xb03030,-.028,-.02,0,clip);bx(.015,.05,.04,0xb03030,.028,-.02,0,clip);
+const ball=mesh(new H.SphereGeometry(.035,32,24),steel,0,1,0);
+const paint=(w,h,fn)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),t=new H.CanvasTexture(c);t.anisotropy=8;fn(x);return{x,t}};
+const sign=(w,h,t,x,y,z,par=S)=>mesh(new H.PlaneGeometry(w,h),new H.MeshBasicMaterial({map:t}),x,y,z,par);
+const ruler=paint(128,2048,x=>{x.fillStyle="#f2d98d";x.fillRect(0,0,128,2048);x.fillStyle="#222";x.font="30px sans-serif";for(let cm=0;cm<=200;cm++){const y=2038-cm*10.14;x.fillRect(0,y,cm%10?cm%5?25:40:60,2);if(cm%10==0)x.fillText(cm,66,y+10)}});
+const rule=sign(.12,2.01,ruler.t,-.2,1,-.03);bx(.12,2.01,.012,0xd8bd74,-.2,1,-.04);
+for(const y of [.45,1.7]){bx(.32,.025,.025,0x9aa4ac,-.41,y,-.065);bx(.07,.07,.09,0x2e363d,-.55,y,-.035);bx(.05,.05,.07,0x2e363d,-.255,y,-.04)}
+const tri=new H.Shape();tri.moveTo(0,0);tri.lineTo(-.12,0);tri.lineTo(0,.22);tri.lineTo(0,0);const hole=new H.Path();hole.moveTo(-.015,.025);hole.lineTo(-.065,.025);hole.lineTo(-.015,.115);hole.lineTo(-.015,.025);tri.holes.push(hole);
+mesh(new H.ExtrudeGeometry(tri,{depth:.025,bevelEnabled:false}),new H.MeshStandardMaterial({color:0x2f8fd6,transparent:true,opacity:.75}),-.26,.001,-.03);
+const trap=new H.Group(),gate=new H.Group();S.add(trap,gate);
+bx(.04,.09,.2,0x6d2522,-.11,.045,0,trap);bx(.04,.09,.2,0x6d2522,.11,.045,0,trap);const hinge=new H.Group();hinge.position.set(-.09,.1,0);trap.add(hinge);bx(.18,.012,.16,0xb8c0c6,.09,0,0,hinge);
+bx(.05,.05,.07,0x1d2328,-.09,.75,0,gate);bx(.05,.05,.07,0x1d2328,.09,.75,0,gate);bx(.23,.025,.03,0x1d2328,0,.75,-.05,gate);bx(.13,.005,.005,0xff2233,0,.75,0,gate);bx(.48,.025,.025,0x9aa4ac,-.32,.75,-.075,gate);bx(.07,.07,.1,0x2e363d,-.55,.75,-.045,gate);
+bx(.22,.02,.22,0x8d7a52,0,.01,0,gate);bx(.2,.05,.2,0xe7d9a8,0,.045,0,gate);
+const tube=mesh(new H.CylinderGeometry(.026,.026,1.45,24,1,true),new H.MeshStandardMaterial({color:0xbfe3ff,transparent:true,opacity:.22,side:H.DoubleSide,depthWrite:false}),0,1.52,0,gate);tube.castShadow=false;
+const dowel=mesh(new H.CylinderGeometry(.014,.014,.1,24),mat(0xb9762f),0,1,0,gate);
+const lcd=paint(512,192,()=>{});bx(.5,.24,.16,0x2b3238,.65,.12,.1);sign(.44,.17,lcd.t,.65,.125,.181);
+let shown="",done="",wide=0;
+const home=()=>{cam.position.set(.9,1.4,3.3);oc.target.set(.1,.95,0)};home();oc.minDistance=.25;oc.maxDistance=6;
+const bar=document.createElement("div");bar.innerHTML='<button id="vr">Reset view</button><button id="vb">Close up on ball</button><button id="vt">Close up on display</button><p>Drag to rotate, scroll or pinch to zoom, right-drag or two fingers to pan.</p>';
+$("three").append(R3.domElement,bar);
+const zoom=f=>cam.position.sub(oc.target).multiplyScalar(f).add(oc.target),pan=(a,b)=>{const s=cam.position.distanceTo(oc.target)*.12,d=new H.Vector3(a*s,b*s,0).applyQuaternion(cam.quaternion);cam.position.add(d);oc.target.add(d)};
+for(const [name,fn] of [["Zoom in",()=>zoom(.8)],["Zoom out",()=>zoom(1.25)],["Pan left",()=>pan(-1,0)],["Pan right",()=>pan(1,0)],["Pan up",()=>pan(0,1)],["Pan down",()=>pan(0,-1)]]){const b=document.createElement("button");b.textContent=name;b.onclick=fn;bar.insertBefore(b,bar.querySelector("p"))}
+const near=(x,y,d)=>{oc.target.set(x,y,0);cam.position.set(x,y,d)};
+$("vr").onclick=home;$("vb").onclick=()=>near(.1,ball.position.y,.65);$("vt").onclick=()=>near(.65,.15,1);
+T3=(p,u)=>{const box=$("three"),on=p.n==1;box.style.display=on?"":"none";$("app").style.display=on?"none":"";if(!on)return;
+const w=box.clientWidth;const half=innerWidth>=900,ht=Math.round(half?Math.max(340,innerHeight-80):Math.max(300,Math.min(430,innerHeight*.45)));if(w&&w+"x"+ht!=wide){wide=w+"x"+ht;R3.setSize(w,ht);cam.aspect=w/ht;cam.updateProjectionMatrix()}
+const lg=p.tab=="Light gate",base=lg?.75:.141,h=v[0],key=p.tab+h,t=Math.sqrt(2*h/g);trap.visible=!lg;gate.visible=lg;
+if(done&&done!=key)done=shown="";if(u>0)done="";
+arm.position.y=base+h+(lg?.07:.08);mag.visible=!lg;clip.visible=lg;ball.visible=!lg;
+ball.position.y=done?(lg?.12:.05):base+h*(1-u*u);dowel.position.y=ball.position.y;hinge.rotation.z=done&&!lg?-.9:0;
+if(u==1){done=key;shown=cur[0].toFixed(lg?2:3)}
+const x=lcd.x;x.fillStyle="#b9d8b0";x.fillRect(0,0,512,192);x.fillStyle="#14210f";x.font="40px sans-serif";x.fillText(lg?"Δt / ms":"time / s",24,50);x.font="100px monospace";x.fillText(u>0&&u<1?(lg?"--":(u*t).toFixed(3)):shown||(lg?"0.00":"0.000"),24,160);lcd.t.needsUpdate=true;
+oc.update();R3.render(S,cam)};
+}catch(e){console.warn("3D view unavailable",e)}
+/* light gate uses a dowel whose length the student measures with a vernier */
+const DL=+(99+Math.random()*2).toFixed(1);
+{const q=P.find(p=>p.n==1&&p.tab=="Light gate");q.s=[["Release height h (dowel midpoint above beam)","m",.2,1.4,.1,1]];q.m=v=>[N((Math.sqrt(2*(v[0]+DL/2000)/g)-Math.sqrt(2*(v[0]-DL/2000)/g))*1000,.006)];q.y=(v,o)=>((+$("vl").value||NaN)/o[0])**2;q.hint="Measure the dowel length L with the vernier. Then v = L/Δt (mm ÷ ms gives m s⁻¹). Since v² = 2gh, g = gradient ÷ 2."}
+$("vern").innerHTML='<h3>Measure the dowel with the vernier calipers</h3><svg id="vs" viewBox="0 0 440 170"></svg><label>Slide the jaw<input type="range" id="vj" min="0" max="130" step="0.1" value="120"></label><button data-d="-1">Close 1 mm</button><button data-d="-0.1">Close 0.1 mm</button><button data-d="0.1">Open 0.1 mm</button><button data-d="1">Open 1 mm</button><p><label>Dowel length L / mm <input type="number" step="0.1" id="vl"></label> <button id="vc">Check length</button> <span id="vf" aria-live="polite"></span></p>';
+let jaw=120;
+const vdraw=()=>{let s=R(20,30,400,14)+R(8,30,12,55)+R(20,52,DL*3,22)+T(30,67,"dowel")+R(20+jaw*3,30,12,55)+R(20+jaw*3,18,36,12)+T(20,14,"magnified scale (mm)");
+s+=L(10,120,430,120);for(let mm=Math.floor(jaw)-1;mm<=jaw+12;mm++){const x=60+(mm-jaw)*30;if(x>12&&x<428)s+=L(x,mm%5?108:102,x,120)+T(x-9,99,mm)}
+for(let i=0;i<=10;i++){const x=60+i*27;s+=L(x,120,x,i%5?134:140)+T(x-3,154,i)}$("vs").innerHTML=s+T(345,154,"vernier")};
+const move=x=>{jaw=+Math.min(130,Math.max(DL,x)).toFixed(1);$("vj").value=jaw;vdraw()};
+$("vj").oninput=e=>move(+e.target.value);$("vern").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>move(jaw+ +b.dataset.d));
+$("vc").onclick=()=>{$("vf").textContent=Math.abs(+$("vl").value-DL)<.05?"Correct reading.":"Not yet. Close the jaws fully, read the mm just left of vernier zero, then add the vernier line that lines up."};
+vdraw();
+/* controls sit on top of the 3D view */
+const hud=document.createElement("div"),foot=document.createElement("div"),marks=["ctl","read","rec"].map(id=>{const m=document.createComment(id);$(id).before(m);return[$(id),m]});
+hud.id="hud";foot.id="foot";let inside=false;
+if(T3){$("three").append(hud,foot);const vb=$("vr").parentNode;vb.id="vbar";
+[...vb.querySelectorAll("button")].forEach((b,i)=>{b.title=b.textContent;b.setAttribute("aria-label",b.title);b.textContent=["⟲","Ball","Timer","+","−","←","→","↑","↓"][i]})}
+const embed=on=>{if(on==inside)return;inside=on;const[c,r,b]=marks.map(x=>x[0]);if(on){hud.append(c);foot.append(b,r)}else marks.forEach(([el,m])=>m.after(el))};
+/* vernier opens inside the 3D view */
+const vbtn=document.createElement("button");vbtn.textContent="Vernier calipers";
+if(T3){const panel=$("vern"),close=document.createElement("button");close.id="vx";close.textContent="Close";panel.prepend(close);$("three").append(panel);foot.prepend(vbtn);
+vbtn.onclick=()=>panel.classList.toggle("open");close.onclick=()=>panel.classList.remove("open")}
+/* 3D vernier calipers, 1 unit = 1 mm; the flat drawing stays as a fallback */
+if(T3)try{const H=THREE,R=new H.WebGLRenderer({antialias:true}),S=new H.Scene(),cam=new H.PerspectiveCamera(30,2,1,900),oc=new H.OrbitControls(cam,R.domElement);
+R.setPixelRatio(Math.min(2,devicePixelRatio));S.background=new H.Color(0xdfe5e6);S.add(new H.HemisphereLight(0xffffff,0x555555,.9));const sun=new H.DirectionalLight(0xffffff,.6);sun.position.set(-40,60,90);S.add(sun);
+const mat=(c,m=.6,r=.35)=>new H.MeshStandardMaterial({color:c,metalness:m,roughness:r}),steel=mat(0xc9d0d6),dark=mat(0x7d8790);
+const add=(geo,m,x,y,z,par=S)=>{const o=new H.Mesh(geo,m);o.position.set(x,y,z);par.add(o);return o},bx=(w,h,d,x,y,z,m=steel,par=S)=>add(new H.BoxGeometry(w,h,d),m,x,y,z,par);
+const scale=(w,fn,x,y,par=S)=>{const c=document.createElement("canvas");c.width=w*28;c.height=224;const q=c.getContext("2d");q.fillStyle="#e9edf0";q.fillRect(0,0,c.width,224);q.fillStyle="#111";q.textAlign="center";fn(q);const t=new H.CanvasTexture(c);t.anisotropy=8;add(new H.PlaneGeometry(w,8),new H.MeshBasicMaterial({map:t}),x,y,.2,par)};
+bx(156,16,4,66,8,-2);bx(8,58,5,-4,-13,-2);
+scale(144,q=>{q.font="48px sans-serif";for(let mm=0;mm<=140;mm++){const x=(mm+3)*28,h=mm%10?mm%5?70:100:125;q.fillRect(x-1.5,224-h,3,h);if(mm%5==0)q.fillText(mm,x,60)}},69,4);
+const slide=new H.Group();S.add(slide);bx(8,34,5,4,-25,-2,dark,slide);bx(36,4,7,16,18,-2,dark,slide);bx(36,10,3,16,-13,-2,dark,slide);
+scale(17,q=>{q.font="24px sans-serif";for(let i=0;i<=10;i++){const x=(i*.9+3)*28,h=i%5?80:110;q.fillRect(x-1.5,0,3,h);q.fillText(i,x,150)}q.fillText("vernier 0.1 mm",240,205)},5.5,-4,slide);
+const dowel=add(new H.CylinderGeometry(10,10,DL,48),mat(0xb9762f,0,.75),DL/2,-31,-2);dowel.rotation.z=Math.PI/2;
+let close=false,at=jaw,width=0;
+const view=c=>{close=c;at=jaw;const x=c?jaw+5:62,y=c?0:-12;oc.target.set(x,y,0);cam.position.set(x,y,c?24:230)};view(false);
+const wrap=document.createElement("div"),bar=document.createElement("div");wrap.style.touchAction="none";
+for(const [name,fn] of [["Whole caliper",()=>view(false)],["Read the scale",()=>view(true)],["Zoom in",()=>cam.position.lerp(oc.target,.2)],["Zoom out",()=>cam.position.sub(oc.target).multiplyScalar(1.25).add(oc.target)]]){const b=document.createElement("button");b.textContent=name;b.onclick=fn;bar.append(b)}
+wrap.append(R.domElement);$("vs").before(wrap,bar);$("vs").style.display="none";
+const loop=()=>{requestAnimationFrame(loop);const w=wrap.clientWidth;if(!w)return;if(w!=width){width=w;R.setSize(w,240);cam.aspect=w/240;cam.updateProjectionMatrix()}
+slide.position.x=jaw;if(close&&jaw!=at){cam.position.x+=jaw-at;oc.target.x+=jaw-at}at=jaw;oc.update();R.render(S,cam)};loop();
+}catch(e){console.warn("3D vernier unavailable",e)}
+let start=0,paused=matchMedia("(prefers-reduced-motion: reduce)").matches,clock=0,last=0;
+measure=()=>{const p=P[k];start=0;cur=p.m(v);$("rec").disabled=false;$("read").textContent="Select Run and record to take a reading."};
+$("rec").textContent="Run and record";
+$("rec").onclick=()=>{start=performance.now();$("rec").disabled=true;$("read").textContent="Running…"};
+const pb=document.createElement("button");const label=()=>pb.textContent=paused?"Play motion":"Pause motion";pb.onclick=()=>{paused=!paused;label()};label();$("clr").after(pb);
+function frame(now){const p=P[k],[dur,draw]=A[p.n];if(!paused)clock+=Math.min(.05,(now-last)/1000);last=now;
+let u=0;if(start)u=Math.max(1e-6,Math.min(1,(now-start)/1000/dur(v)));
+$("app").setAttribute("viewBox","0 0 400 150");$("app").innerHTML=draw(v,u,clock,p);if(T3)T3(p,u);if(T3)embed(p.n==1);$("vern").hidden=!(p.n==1&&p.tab=="Light gate");vbtn.hidden=$("vern").hidden;
+if(u==1){const read="Instrument readings (type these into your table): "+p.cols.map((c,j)=>c+" = "+f(cur[j])).join(", ");record();results();measure();$("read").textContent=read}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+/* student-entered results */
+const runs=P.map(()=>[]);
+const columns=()=>{const p=P[k],s=p.s[p.i],o=cur,iv=v[p.i];const c=[{h:s[0]+" / "+(s[1]||"no unit")},...p.cols.map(h=>({h}))];
+if(p.x(v,o)!==iv&&!o.includes(p.x(v,o)))c.push({h:p.xl,fn:p.x,axis:"x"});if(!o.includes(p.y(v,o)))c.push({h:p.yl,fn:p.y,axis:"y"});return c};
+const where=(c,axis)=>{const p=P[k],j=c.findIndex(q=>q.axis==axis);if(j>=0)return j;if(axis=="x"){const i=cur.indexOf(p.x(v,cur));return p.x(v,cur)===v[p.i]||i<0?0:1+i}return 1+cur.indexOf(p.y(v,cur))};
+const raw=r=>r.slice(0,1+P[k].cols.length).map(Number);
+const match=r=>{const n=raw(r);return runs[k].find(q=>[q.v[P[k].i],...q.o].every((a,j)=>r[j]!==undefined&&r[j]!==""&&Math.abs(n[j]-a)<=Math.abs(a)*.006+1e-9))};
+record=()=>{runs[k].push({v:[...v],o:cur.map(f)})};
+const graph=()=>{const c=columns(),a=where(c,"x"),b=where(c,"y");
+data[k].forEach((r,i)=>c.forEach((col,j)=>{if(!col.fn)return;let e=NaN;
+if([...Array(1+P[k].cols.length).keys()].every(m=>r[m])){const n=raw(r),q=match(r),sv=[...(q?q.v:v)];sv[P[k].i]=n[0];e=col.fn(sv,n.slice(1))}
+r[j]=Number.isFinite(e)?String(+e.toPrecision(4)):"";const el=$("tab").querySelector(`[data-out="${i}-${j}"]`);if(el)el.textContent=r[j]}));plot(P[k],data[k].filter(r=>r[a]&&r[b]).map(r=>({x:+r[a],y:+r[b]})));
+const m=$("fit").textContent.match(/gradient = ([^,]+)/);if(m)$("fit").innerHTML=`Line of best fit drawn. Work out its gradient from the graph: <input type="number" step="any" id="gr"> <button id="gc">Check gradient</button> <span id="gf"></span>`;
+if(m)$("gc").onclick=()=>{const t=+m[1],d=Math.abs(+$("gr").value-t)/Math.abs(t);$("gf").textContent=d<.05?"Agrees with the best fit gradient of "+t+".":"Not yet. Use a large triangle on the line and check the axis units."}};
+$("vl").oninput=()=>graph();
+results=()=>{const c=columns(),d=data[k];while(d.length<5)d.push([]);
+$("tab").innerHTML=`<p>Run the experiment, then type your raw readings. Calculated columns fill in automatically. Give at least 3 significant figures.</p><table><tr>${c.map(q=>`<th>${q.h}</th>`).join("")}</tr>${d.map((r,i)=>`<tr>${c.map((q,j)=>q.fn?`<td data-out="${i}-${j}"></td>`:`<td><input type="number" step="any" style="width:6.5em" data-r="${i}" data-c="${j}" aria-label="${q.h}, row ${i+1}" value="${r[j]??""}"></td>`).join("")}</tr>`).join("")}</table><button id="row">Add row</button><button id="mark">Check my table</button><p id="tm" aria-live="polite"></p>`;
+$("row").onclick=()=>{d.push([]);results()};
+$("mark").onclick=()=>{let bad=0,done=0;d.forEach((r,i)=>{if(!r.some(x=>x))return;done++;const q=match(r),n=raw(r),p=P[k],sv=[...(q?q.v:v)];sv[p.i]=n[0];
+c.forEach((col,j)=>{if(col.fn)return;let ok=!!q;if(col.fn){const e=col.fn(sv,n.slice(1));ok=r[j]!==undefined&&r[j]!==""&&Math.abs(+r[j]-e)<=Math.abs(e)*.02+(col.h.startsWith("ln")?.01:1e-9)}
+if(!ok)bad++;const el=$("tab").querySelector(`[data-r="${i}"][data-c="${j}"]`);el.style.outline=ok?"2px solid #23875a":"2px dashed var(--pen)"})});
+$("tm").textContent=!done?"Your table is empty.":bad?bad+" cells with dashed outlines need another look: check readings, units and calculations.":"All entries are correct."};
+graph()};
+$("tab").oninput=e=>{const t=e.target;if(t.dataset.r===undefined)return;data[k][t.dataset.r][t.dataset.c]=t.value;t.style.outline="";graph()};
+$("rec").textContent="Run experiment";$("auto").hidden=true;
+function route(){const n=+location.hash.slice(3)||1,i=P.findIndex(p=>p.n==n);load(i<0?0:i)}
+onhashchange=route;route();
+</script></body></html>
